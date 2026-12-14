@@ -304,6 +304,7 @@ Once paired, `adb shell input tap/ swipe/text`, `adb exec-out screencap -p`, `ad
 2. **Network/remote ADB** — if you connect from a PC on the same Wi-Fi, that's the same thing from outside; I'd still need the local pairing done on-device for a loopback connect.
 3. **Tap-based control without ADB** — none available: no `xdotool`-equivalent, no accessibility service in my toolkit, display is `none` per the probe.
 
+You can also instruct AgentVibe to create a permanent device control plugin and save it in the plugins folder after the Wireless adb pairing.
 ---
 
 ## Troubleshooting
