@@ -292,6 +292,19 @@ python3 web.py                             # start fresh
 
 ---
 
+## How to unlock device/app control on Android Termux:**
+
+1. **Wireless debugging over adb** — on-device only. Settings → Developer options → *Wireless debugging* → on → *Pair device with pairing code*. Then:
+```
+adb pair localhost:<pairing_port>        # the port after the ip
+adb connect localhost:<debug_port>
+```
+Once paired, `adb shell input tap/ swipe/text`, `adb exec-out screencap -p`, `adb shell am start -n <pkg>/<activity>` all work **through the shell UID** — so I *could* drive apps and read the screen. Pairing is per-session and needs you to enter the 6-digit code.
+2. **Network/remote ADB** — if you connect from a PC on the same Wi-Fi, that's the same thing from outside; I'd still need the local pairing done on-device for a loopback connect.
+3. **Tap-based control without ADB** — none available: no `xdotool`-equivalent, no accessibility service in my toolkit, display is `none` per the probe.
+
+---
+
 ## Troubleshooting
 
 - **"No API key for ..."** — set the environment variable for that provider, or
