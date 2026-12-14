@@ -8,7 +8,7 @@ AgentVibe is the rebranded, upgraded version of TMEX. The same engine powers a
 Tkinter desktop GUI, a responsive web app, a terminal TUI, and a headless CLI.
 
 ```
-app.py             Desktop app (Tkinter GUI) — the engine + GUI
+app.py             Desktop app — the engine + GUI
 web.py             Web app (Flask) — chat, sessions, plugins, settings, multi-agent
 termi.py           Terminal TUI (Rich) — full-screen chat + slash commands
 multi_agent.py     Orchestrator + per-agent ConversationMemory namespaces
