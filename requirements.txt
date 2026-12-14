@@ -1,0 +1,206 @@
+# ============================================================================
+# AI Agent Manager 2027  —  Python dependencies
+# ============================================================================
+# Install with:
+#     pip install -r requirements.txt
+#
+# The default install is minimal and works out of the box: only `requests`
+# is enabled. Every other package is commented out so you can enable just
+# the features you want. Each optional block lists exactly what it enables
+# and what breaks if it's missing.
+#
+# Quick paths:
+#     pip install requests                       # minimal
+#     pip install requests Pillow                # + vision resizing (recommended)
+#     pip install requests Pillow aiohttp beautifulsoup4 playwright
+#     playwright install chromium                # + headless browser
+#     pip install SpeechRecognition sounddevice numpy pyttsx3
+#                                                 # + voice (bubbles.py)
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+# REQUIRED
+# ----------------------------------------------------------------------------
+# Used by:  call_llm_tools()  →  every provider (OpenAI, Anthropic, Gemini,
+#           DeepSeek, Groq, OpenRouter, Mistral)
+#           HttpTools.request()  →  http_request, assert_http
+#           WebTools.search() / fetch()  →  web_search, web_fetch
+#
+# Without it: the app will run but the only working agents are shell/python/
+# launcher/desktop. Any LLM call raises "⚠ 'requests' not installed".
+# ----------------------------------------------------------------------------
+requests>=2.28,<3.0
+
+
+# ----------------------------------------------------------------------------
+# RECOMMENDED for vision
+# ----------------------------------------------------------------------------
+# Used by:  _encode_image_for_vision()  →  see_screen, view_image tools
+#
+# Enables:  images are automatically resized to ≤1024 px wide before being
+#           base64-encoded. Keeps payloads under ~1 MB, so screenshots and
+#           photos work reliably on every provider and stay cheap.
+#
+# Without it: images larger than ~1.5 MB are rejected with a clear error;
+#           small images still work but are sent at full size.
+# ----------------------------------------------------------------------------
+Pillow>=10.0,<12.0
+
+
+# ----------------------------------------------------------------------------
+# OPTIONAL — Realtime local server (WebSocket + HTTP on 127.0.0.1:8765)
+# ----------------------------------------------------------------------------
+# Used by:  RealtimeServer  (settings["server_enabled"])
+#
+# Enables:  `/ws` WebSocket and `/run` HTTP endpoint for external programs
+#           to drive agents remotely with token auth.
+#
+# Without it: the app logs "aiohttp not installed — realtime server disabled"
+#           at startup; all GUI/terminal features still work.
+# ----------------------------------------------------------------------------
+# aiohttp>=3.9,<4.0
+
+
+# ----------------------------------------------------------------------------
+# OPTIONAL — Better HTML parsing for web tools
+# ----------------------------------------------------------------------------
+# Used by:  WebTools._parse_ddg(), WebTools._html_to_text()
+#
+# Enables:  BeautifulSoup-based parsing. Much more robust against markup
+#           changes on DuckDuckGo, news sites, documentation pages, etc.
+#
+# Without it: a stdlib regex fallback is used. Works most of the time, but
+#           can miss results or leak nav/footer text on unusual pages.
+# ----------------------------------------------------------------------------
+# beautifulsoup4>=4.12,<5.0
+
+
+# ----------------------------------------------------------------------------
+# OPTIONAL — Headless Chromium automation
+# ----------------------------------------------------------------------------
+# Used by:  BrowserSession  →  browser_action tool
+#
+# Enables:  goto / click_selector / fill_selector / press / wait_for /
+#           get_text / get_links / screenshot on a real browser.
+#           Essential for JS-heavy pages, logins, forms, SPAs.
+#
+# After pip install, also download the browser binary:
+#     playwright install chromium
+#
+# Without it: browser_action returns
+#     "playwright not installed (pip install playwright && playwright install chromium)"
+#           and the agent falls back to web_search + web_fetch.
+# ----------------------------------------------------------------------------
+# playwright>=1.40,<2.0
+
+
+# ----------------------------------------------------------------------------
+# OPTIONAL — Voice assistant (bubbles.py only)
+# ----------------------------------------------------------------------------
+# bubbles.py is the voice-first front-end. It degrades gracefully: every
+# import below is guarded, and the module prints a capability report on
+# startup (`python3 bubbles.py --check`). Nothing here is needed for
+# app.py / buddy.py / terminal.py / tui.py.
+#
+# Speech-to-text:
+#   SpeechRecognition  — STT engine (Google/network backend, also wraps
+#                        vosk & Whisper). Used by bubbles._sr_capture().
+#   sounddevice        — Cross-platform mic capture (PortAudio-backed,
+#                        no compiler needed). Preferred capture bridge.
+#   numpy              — required by sounddevice capture + vosk decoding.
+#   PyAudio            — Alternative mic capture bridge; SpeechRecognition's
+#                        Microphone() needs one of PyAudio/sounddevice.
+#                        Installing it often requires a compiler + portaudio.
+#   vosk               — Offline STT. Needs a model directory, e.g.
+#                        models/vosk-model-small-en-us-0.15 (downloaded
+#                        separately; see find_vosk_model()).
+#
+# Text-to-speech:
+#   pyttsx3            — Offline TTS fallback. macOS uses `say`, Termux uses
+#                        termux-tts-speak first; pyttsx3 is the generic
+#                        cross-platform last resort.
+#
+# Without these: voice input/output is disabled, but every text path still
+# works. Mic needs ONE of: PyAudio, sounddevice, or `rec`/`arecord` on PATH.
+# ----------------------------------------------------------------------------
+# SpeechRecognition>=3.10,<4.0
+# sounddevice>=0.4.6,<1.0
+# numpy>=1.24,<3.0
+# pyttsx3>=2.90,<3.0
+# vosk>=0.3.45,<1.0
+# PyAudio>=0.2.11            # alternative to sounddevice; needs portaudio
+
+
+# ----------------------------------------------------------------------------
+# OPTIONAL — Screen reader accessibility hooks (rarely needed)
+# ----------------------------------------------------------------------------
+# Used by:  optional import of Tka11y at module load
+#
+# Enables:  the GUI reports screen-reader-friendly widget roles and labels.
+#           Only worth installing if you specifically know you need it.
+# ----------------------------------------------------------------------------
+# Tka11y>=0.1
+
+
+# ============================================================================
+# NOT INSTALLED VIA PIP
+# ============================================================================
+#
+# tkinter — ships with most Python builds, but on Linux it is a system package:
+#     Debian / Ubuntu    sudo apt install python3-tk
+#     Fedora             sudo dnf install python3-tkinter
+#     Arch               sudo pacman -S tk
+#     Termux             pkg install python-tkinter
+#     macOS              bundled with the python.org installer
+#     Windows            bundled with the python.org installer
+#
+# External CLI tools used by desktop, system, and notification tools.
+# Install whatever is available — the agent degrades gracefully to what's
+# present. None of these are needed for LLM-only or web-only workflows.
+#
+#     xdotool / ydotool      mouse & keyboard automation (click, type, key)
+#     wmctrl / swaymsg       window listing (list_windows, assert_window)
+#     scrot / grim / import  screenshots (screenshot, read_screen, see_screen)
+#     tesseract              OCR (read_screen)
+#     xclip / xsel / wl-copy clipboard_get, clipboard_set
+#     bubblewrap (bwrap)     sandbox_shell setting — OS-level shell isolation
+#     notify-send            desktop notifications
+#     termux-api             Android: termux-notification, termux-toast,
+#                            termux-tts-speak, termux-clipboard-*, termux-*
+#
+# Suggested install per distro:
+#     Debian / Ubuntu
+#         sudo apt install xdotool wmctrl scrot tesseract-ocr \
+#                          xclip xsel bubblewrap
+#     Fedora
+#         sudo dnf install xdotool wmctrl scrot tesseract xclip xsel bubblewrap
+#     Arch
+#         sudo pacman -S xdotool wmctrl scrot tesseract xclip xsel bubblewrap
+#     Termux
+#         pkg install termux-api tesseract xdotool
+#
+# ============================================================================
+# VERIFY YOUR INSTALL
+# ============================================================================
+#
+# After installing, run:
+#     python3 app.py --selftest
+#
+# The selftest prints which optional features are live:
+#     [2]  Plugin loader       (always OK)
+#     [3]  MCP config          (always OK)
+#     [6]  LLM adapter shapes  (always OK)
+#     [16] Vision encoding     — "PIL not installed — fallback path OK" if
+#                                 Pillow is missing, otherwise shows the
+#                                 resize round-trip.
+#
+# Other live statuses you can inspect at any time:
+#     python3 terminal.py --list-keys       # providers: stored / env / missing
+#     python3 terminal.py --list-agents     # agents incl. 👁 vision markers
+#
+# In the GUI the left-panel status chips show green/red dots for:
+#     requests · bs4 · Pillow · Termux · Display · MCP · Plugins ·
+#     Playwright · Scheduler
+#
+# ============================================================================
