@@ -295,6 +295,7 @@ python3 web.py                             # start fresh
 ## How to unlock device/app control on Android Termux:**
 
 1. **Wireless debugging over adb** — on-device only. Settings → Developer options → *Wireless debugging* → on → *Pair device with pairing code*. Then:
+2. in Termux type:
 ```
 adb pair localhost:<pairing_port>        # the port after the ip
 adb connect localhost:<debug_port>
